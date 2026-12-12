@@ -1,6 +1,7 @@
 extends Node
 ## Temporary headless verification of pickable items: walk to each, pick it up,
-## and the inventory column gains the items in order.
+## the inventory column gains the items in order, and only a selected slot puts
+## an item in the boy's hand.
 
 
 func _ready() -> void:
@@ -24,6 +25,17 @@ func _ready() -> void:
 		print(name, "_taken=", item.get("taken"))
 	print("held_item=", boy.get("held_item"))
 	print("items_after=", inv.get("items"))
+	var rects: Array = inv.call("slot_rects")
+	var apple_center: Vector2 = rects[1].position + rects[1].size * 0.5
+	_click(apple_center * scale)
+	await get_tree().process_frame
+	print("held_after_select=", boy.get("held_item"))
+	_click(apple_center * scale)
+	await get_tree().process_frame
+	print("held_after_toggle=", boy.get("held_item"))
+	_click((rects[0].position + rects[0].size * 0.5) * scale)
+	await get_tree().process_frame
+	print("held_after_key=", boy.get("held_item"))
 	get_tree().quit()
 
 

@@ -61,6 +61,12 @@ func _pickup_at(point: Vector2) -> Node2D:
 	return null
 
 
+## Called by the inventory when a slot is selected (or deselected with "").
+func set_held_item(id: String) -> void:
+	held_item = id
+	queue_redraw()
+
+
 func walk_to(point: Vector2) -> void:
 	_message = ""
 	_message_left = 0.0
@@ -91,7 +97,6 @@ func _physics_process(delta: float) -> void:
 			_pending_pickup = null
 			if not p.taken:
 				p.pick_up()
-				held_item = p.item_id
 				if inventory != null:
 					inventory.add_item(p.item_id)
 		if _pending_message != "":

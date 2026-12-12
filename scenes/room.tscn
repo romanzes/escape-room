@@ -171,5 +171,6 @@ position = Vector2(1150, 640)
 script = ExtResource("3_pick")
 item_id = "sock"
 
-[node name="Inventory" type="Node2D" parent="."]
+[node name="Inventory" type="Node2D" parent="." node_paths=PackedStringArray("boy")]
 script = ExtResource("4_inv")
+boy = NodePath("../Boy")
