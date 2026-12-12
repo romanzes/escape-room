@@ -36,6 +36,16 @@ func _ready() -> void:
 	_click((rects[0].position + rects[0].size * 0.5) * scale)
 	await get_tree().process_frame
 	print("held_after_key=", boy.get("held_item"))
+	var door: ColorRect = room.get_node("Door")
+	_click((door.get_global_rect().position + door.size * 0.5) * scale)
+	var dframes := 0
+	while not door.get("is_open") and dframes < 600:
+		await get_tree().process_frame
+		dframes += 1
+	for i in 45:
+		await get_tree().process_frame
+	print("door_open=", door.get("is_open"))
+	print("door_scale=", door.scale)
 	get_tree().quit()
 
 

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://j8ptsb16svem" path="res://scripts/settings_button.gd" id="2_ffxv4"]
 [ext_resource type="Script" uid="uid://dww0lh7qe0bx6" path="res://scripts/pickup.gd" id="3_pick"]
 [ext_resource type="Script" uid="uid://wwpksu1xg6ii" path="res://scripts/inventory.gd" id="4_inv"]
+[ext_resource type="Script" uid="uid://bchl5viw5qup7" path="res://scripts/door.gd" id="5_door"]
 
 [node name="Room" type="Node2D" unique_id=62796992]
 
@@ -52,6 +53,14 @@ offset_bottom = 114.0
 mouse_filter = 2
 color = Color(0.9254902, 0.9411765, 0.94509804, 1)
 
+[node name="Doorway" type="ColorRect" parent="."]
+offset_left = 1000.0
+offset_top = 38.0
+offset_right = 1130.0
+offset_bottom = 208.0
+mouse_filter = 2
+color = Color(0.10588235, 0.13333334, 0.16862746, 1)
+
 [node name="Door" type="ColorRect" parent="." unique_id=619133691]
 offset_left = 1000.0
 offset_top = 38.0
@@ -59,28 +68,32 @@ offset_right = 1130.0
 offset_bottom = 208.0
 mouse_filter = 2
 color = Color(0.48235294, 0.29411766, 0.16470589, 1)
+script = ExtResource("5_door")
 
-[node name="DoorPanelTop" type="ColorRect" parent="." unique_id=661316503]
-offset_left = 1015.0
-offset_top = 55.0
-offset_right = 1115.0
-offset_bottom = 115.0
+[node name="DoorPanelTop" type="ColorRect" parent="Door" unique_id=661316503]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 17.0
+offset_right = 115.0
+offset_bottom = 77.0
 mouse_filter = 2
 color = Color(0.41568628, 0.24705882, 0.13333334, 1)
 
-[node name="DoorPanelBottom" type="ColorRect" parent="." unique_id=54028930]
-offset_left = 1015.0
-offset_top = 135.0
-offset_right = 1115.0
-offset_bottom = 190.0
+[node name="DoorPanelBottom" type="ColorRect" parent="Door" unique_id=54028930]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 97.0
+offset_right = 115.0
+offset_bottom = 152.0
 mouse_filter = 2
 color = Color(0.41568628, 0.24705882, 0.13333334, 1)
 
-[node name="DoorKnob" type="ColorRect" parent="." unique_id=1009453486]
-offset_left = 1108.0
-offset_top = 125.0
-offset_right = 1118.0
-offset_bottom = 135.0
+[node name="DoorKnob" type="ColorRect" parent="Door" unique_id=1009453486]
+layout_mode = 0
+offset_left = 108.0
+offset_top = 87.0
+offset_right = 118.0
+offset_bottom = 97.0
 mouse_filter = 2
 color = Color(0.94509804, 0.76862746, 0.05882353, 1)
 

@@ -25,7 +25,7 @@ var _target := Vector2.ZERO
 var _walking := false
 var _phase := 0.0
 var _facing := 1.0
-var _pending_message := ""
+var _pending_door := false
 var _pending_pickup: Node2D = null
 var _message := ""
 var _message_left := 0.0
@@ -42,16 +42,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var point := get_global_mouse_position()
 		if door.get_global_rect().has_point(point):
-			_pending_message = "door_locked"
+			_pending_door = true
 			_pending_pickup = null
-			walk_to(Vector2(door.global_position.x + door.size.x * 0.5, FLOOR_MIN.y + 20.0))
+			walk_to(_door_approach())
 		else:
-			_pending_message = ""
+			_pending_door = false
 			_pending_pickup = _pickup_at(point)
 			if _pending_pickup != null:
 				walk_to(_pending_pickup.position)
 			else:
 				walk_to(point)
+
+
+func _door_approach() -> Vector2:
+	return Vector2(door.global_position.x + door.size.x * 0.5, FLOOR_MIN.y + 20.0)
 
 
 func _pickup_at(point: Vector2) -> Node2D:
@@ -99,10 +103,15 @@ func _physics_process(delta: float) -> void:
 				p.pick_up()
 				if inventory != null:
 					inventory.add_item(p.item_id)
-		if _pending_message != "":
-			_message = Loc.text(_pending_message)
-			_message_left = MESSAGE_SECONDS
-			_pending_message = ""
+		if _pending_door or position.distance_to(_door_approach()) <= 30.0:
+			_pending_door = false
+			if not door.is_open:
+				if held_item == "golden_key":
+					door.open()
+					_message = Loc.text("door_open")
+				else:
+					_message = Loc.text("door_locked")
+				_message_left = MESSAGE_SECONDS
 		queue_redraw()
 		return
 	var step := to_target.normalized() * SPEED * delta
