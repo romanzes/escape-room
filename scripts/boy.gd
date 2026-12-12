@@ -3,6 +3,7 @@ extends Node2D
 ## A 12-year-old boy drawn in code. Click anywhere on the floor and he walks there.
 ## Clicking the door sends him to it and reports that it is locked.
 ## Clicking a pickable item sends him to it and picks it up into the inventory.
+## Clicking the TV sends him to it and opens the minigame splash.
 ## @tool so the character is visible while editing; gameplay callbacks are editor-guarded.
 
 const SPEED := 240.0
@@ -19,6 +20,7 @@ const SHOES := Color("#2c3e50")
 const Pickup := preload("res://scripts/pickup.gd")
 
 @export var door: ColorRect
+@export var tv: Node2D
 @export var inventory: Node2D
 @export var next_room := "res://scenes/room2.tscn"
 
@@ -27,6 +29,7 @@ var _walking := false
 var _phase := 0.0
 var _facing := 1.0
 var _pending_door := false
+var _pending_tv := false
 var _pending_pickup: Node2D = null
 var _exiting := false
 var _message := ""
@@ -45,13 +48,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		var point := get_global_mouse_position()
 		if door != null and door.get_global_rect().has_point(point):
 			_pending_pickup = null
+			_pending_tv = false
 			if door.is_open:
 				_exit_through_door()
 			else:
 				_pending_door = true
 				walk_to(_door_approach())
+		elif tv != null and tv.global_rect().has_point(point):
+			_pending_door = false
+			_pending_pickup = null
+			_pending_tv = true
+			walk_to(tv.approach_point())
 		else:
 			_pending_door = false
+			_pending_tv = false
 			_pending_pickup = _pickup_at(point)
 			if _pending_pickup != null:
 				walk_to(_pending_pickup.position)
@@ -67,6 +77,7 @@ func _door_approach() -> Vector2:
 func _exit_through_door() -> void:
 	_message = ""
 	_message_left = 0.0
+	_pending_tv = false
 	_exiting = true
 	_walking = true
 	_target = Vector2(door.global_position.x + door.size.x * 0.5, door.global_position.y + door.size.y * 0.5)
@@ -84,6 +95,12 @@ func _pickup_at(point: Vector2) -> Node2D:
 func set_held_item(id: String) -> void:
 	held_item = id
 	queue_redraw()
+
+
+func _open_minigame() -> void:
+	var splash: Node = load("res://scenes/citizen_evil_splash.tscn").instantiate()
+	get_tree().root.add_child(splash)
+	get_tree().paused = true
 
 
 func walk_to(point: Vector2) -> void:
@@ -122,6 +139,11 @@ func _physics_process(delta: float) -> void:
 			_exiting = false
 			if next_room != "":
 				get_tree().change_scene_to_file(next_room)
+			return
+		if _pending_tv:
+			_pending_tv = false
+			_open_minigame()
+			queue_redraw()
 			return
 		if door != null and (_pending_door or position.distance_to(_door_approach()) <= 30.0):
 			_pending_door = false

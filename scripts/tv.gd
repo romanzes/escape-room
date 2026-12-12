@@ -2,8 +2,10 @@
 extends Node2D
 ## A TV set on a table with a gaming console beside it, drawn in code.
 ## The screen shows colour bars; the console LED blinks while playing.
+## Clicking the set sends the boy over to play the "Citizen Evil" minigame.
 ## @tool so the set is visible while editing; gameplay callbacks are editor-guarded.
 
+const RECT := Rect2(-110, -130, 310, 130)
 const BODY := Color("#2c3e50")
 const CASE := Color("#34495e")
 const BARS := [
@@ -12,6 +14,15 @@ const BARS := [
 ]
 
 var _t := 0.0
+
+
+func global_rect() -> Rect2:
+	return Rect2(position + RECT.position, RECT.size)
+
+
+## Where the boy stands to play: on the floor, in front of the table.
+func approach_point() -> Vector2:
+	return position + Vector2(40, 120)
 
 
 func _process(delta: float) -> void:

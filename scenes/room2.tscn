@@ -79,10 +79,11 @@ color = Color(0.35, 0.22, 0.11, 1)
 position = Vector2(600, 180)
 script = ExtResource("4_tv")
 
-[node name="Boy" type="Node2D" parent="." node_paths=PackedStringArray("inventory")]
+[node name="Boy" type="Node2D" parent="." node_paths=PackedStringArray("inventory", "tv")]
 position = Vector2(640, 500)
 script = ExtResource("1_boy")
 inventory = NodePath("../Inventory")
+tv = NodePath("../TV")
 next_room = ""
 
 [node name="SettingsButton" type="Node2D" parent="."]
