@@ -1,12 +1,14 @@
 @tool
 extends Node2D
 ## "Citizen Evil" minigame splash, opened as a full-screen overlay when the boy
-## reaches the TV in room2. Cartoon zombies, one Start Game button.
-## The minigame itself is not built yet: Start Game is inert, Esc or right-click
-## closes the splash and returns to the room.
+## reaches the TV in room2. Cartoon zombies, a Start Game button and a cross Exit button.
+## The minigame itself is not built yet: Start Game is inert; the cross, Esc or
+## right-click closes the splash and returns to the room.
 ## @tool so the screen is visible while editing; gameplay callbacks are editor-guarded.
 
 const BUTTON_SIZE := Vector2(380, 76)
+const EXIT_SIZE := 48.0
+const EXIT_MARGIN := 20.0
 const TITLE_SIZE := 88
 
 const SKIN := Color("#8bc34a")
@@ -27,6 +29,7 @@ const SPLATS := [
 ]
 
 var _hover := false
+var _hover_exit := false
 var _t := 0.0
 
 
@@ -38,9 +41,13 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_t += delta
-	var h := _button_rect().has_point(get_global_mouse_position())
+	var point := get_global_mouse_position()
+	var h := _button_rect().has_point(point)
 	if h != _hover:
 		_hover = h
+	var he := _exit_rect().has_point(point)
+	if he != _hover_exit:
+		_hover_exit = he
 	queue_redraw()
 
 
@@ -59,7 +66,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			# Consume before acting: unpausing mid-propagation would otherwise let
 			# the same click reach the boy and make him walk.
 			get_viewport().set_input_as_handled()
-			if _button_rect().has_point(get_global_mouse_position()):
+			var point := get_global_mouse_position()
+			if _exit_rect().has_point(point):
+				_close()
+			elif _button_rect().has_point(point):
 				_start_game()
 
 
@@ -75,6 +85,11 @@ func _close() -> void:
 func _button_rect() -> Rect2:
 	var vs := get_viewport_rect().size
 	return Rect2(Vector2(vs.x * 0.5 - BUTTON_SIZE.x * 0.5, vs.y - 110.0), BUTTON_SIZE)
+
+
+func _exit_rect() -> Rect2:
+	var vs := get_viewport_rect().size
+	return Rect2(Vector2(vs.x - EXIT_MARGIN - EXIT_SIZE, EXIT_MARGIN), Vector2(EXIT_SIZE, EXIT_SIZE))
 
 
 func _draw() -> void:
@@ -106,6 +121,16 @@ func _draw() -> void:
 		label,
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 32, Color.WHITE
 	)
+
+	# Cross-shaped Exit button, top-right.
+	var e := _exit_rect()
+	if _hover_exit:
+		draw_rect(e, Color(1, 1, 1, 0.08))
+	var cross := BLOOD_HOT if _hover_exit else Color("#d8d2c4")
+	var a := e.position + Vector2(10, 10)
+	var b := e.end - Vector2(10, 10)
+	draw_line(a, b, cross, 5.0)
+	draw_line(Vector2(b.x, a.y), Vector2(a.x, b.y), cross, 5.0)
 
 
 func _title(vs: Vector2) -> void:

@@ -1,7 +1,7 @@
 extends Node
 ## Temporary headless verification of the TV minigame splash: clicking the TV walks
-## the boy over and opens "Citizen Evil"; Start Game is inert; Esc and right-click
-## close it and leave the room running.
+## the boy over and opens "Citizen Evil"; Start Game is inert; the cross Exit button,
+## Esc and right-click close it and leave the room running.
 
 
 func _ready() -> void:
@@ -68,12 +68,26 @@ func _ready() -> void:
 		frames += 1
 	var again := _splash()
 	print("reopened=", again != null)
-	_click(Vector2(640, 360) * scale, MOUSE_BUTTON_RIGHT)
+	var exit_rect: Rect2 = again.call("_exit_rect")
+	_click((exit_rect.position + exit_rect.size * 0.5) * scale)
 	frames = 0
 	while is_instance_valid(again) and frames < 120:
 		await get_tree().process_frame
 		frames += 1
-	print("right_click_closed=", not is_instance_valid(again))
+	print("cross_closed=", not is_instance_valid(again))
+	print("unpaused_cross=", not get_tree().paused)
+	_click(tv.call("global_rect").get_center() * scale)
+	frames = 0
+	while _splash() == null and frames < 600:
+		await get_tree().process_frame
+		frames += 1
+	var third := _splash()
+	_click(Vector2(640, 360) * scale, MOUSE_BUTTON_RIGHT)
+	frames = 0
+	while is_instance_valid(third) and frames < 120:
+		await get_tree().process_frame
+		frames += 1
+	print("right_click_closed=", not is_instance_valid(third))
 	print("unpaused_again=", not get_tree().paused)
 	get_tree().quit()
 
