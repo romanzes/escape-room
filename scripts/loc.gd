@@ -5,6 +5,7 @@ static var language := "en"
 
 const STRINGS := {
 	"door_locked": {"en": "The door is locked.", "ru": "Дверь заперта."},
+	"settings": {"en": "Settings", "ru": "Настройки"},
 }
 
 

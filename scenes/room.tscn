@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cakosc12rruu4"]
 
 [ext_resource type="Script" uid="uid://dgqchatgs41o7" path="res://scripts/boy.gd" id="1_36trf"]
+[ext_resource type="Script" uid="uid://j8ptsb16svem" path="res://scripts/settings_button.gd" id="2_ffxv4"]
 
 [node name="Room" type="Node2D" unique_id=62796992]
 
@@ -148,3 +149,6 @@ color = Color(0.6627451, 0.26666668, 0.26666668, 1)
 position = Vector2(640, 500)
 script = ExtResource("1_36trf")
 door = NodePath("../Door")
+
+[node name="SettingsButton" type="Node2D" parent="." unique_id=1138984993]
+script = ExtResource("2_ffxv4")

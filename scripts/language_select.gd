@@ -5,7 +5,15 @@ extends Node2D
 
 const BUTTON_SIZE := Vector2(400, 90)
 
+## When opened from the in-game settings button, choosing a language returns to
+## the running room instead of loading it fresh.
+var as_overlay := false
+
 var _hover := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _process(_delta: float) -> void:
@@ -21,6 +29,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		# Consume before choosing: unpausing mid-propagation would otherwise let
+		# the same click reach the boy's _unhandled_input and make him walk.
+		get_viewport().set_input_as_handled()
 		var h := _hit(get_global_mouse_position())
 		if h == 1:
 			_choose("en")
@@ -30,7 +41,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _choose(language: String) -> void:
 	Loc.language = language
-	get_tree().change_scene_to_file("res://scenes/room.tscn")
+	if as_overlay:
+		get_tree().paused = false
+		queue_free()
+	else:
+		get_tree().change_scene_to_file("res://scenes/room.tscn")
 
 
 func _button_rects() -> Array[Rect2]:
