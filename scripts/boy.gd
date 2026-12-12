@@ -7,7 +7,6 @@ extends Node2D
 const SPEED := 240.0
 const FLOOR_MIN := Vector2(40, 260)
 const FLOOR_MAX := Vector2(1240, 700)
-const LOCKED_MESSAGE := "The door is locked."
 const MESSAGE_SECONDS := 3.0
 
 const SKIN := Color("#f1c27d")
@@ -37,7 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var point := get_global_mouse_position()
 		if door.get_global_rect().has_point(point):
-			_pending_message = LOCKED_MESSAGE
+			_pending_message = "door_locked"
 			walk_to(Vector2(door.global_position.x + door.size.x * 0.5, FLOOR_MIN.y + 20.0))
 		else:
 			_pending_message = ""
@@ -70,7 +69,7 @@ func _physics_process(delta: float) -> void:
 		position = _target
 		_walking = false
 		if _pending_message != "":
-			_message = _pending_message
+			_message = Loc.text(_pending_message)
 			_message_left = MESSAGE_SECONDS
 			_pending_message = ""
 		queue_redraw()
