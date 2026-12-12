@@ -1,7 +1,8 @@
 extends Node
-## Temporary headless verification of the TV minigame splash: clicking the TV walks
-## the boy over and opens "Citizen Evil"; Start Game is inert; the cross Exit button,
-## Esc and right-click close it and leave the room running.
+## Temporary headless verification of the TV minigame flow: clicking the TV walks
+## the boy over and opens the splash; Start Game enters the 3D hospital room; Esc
+## there returns to the splash with the boy where he stood; the cross, Esc and
+## right-click close the splash and leave the room running.
 
 
 func _ready() -> void:
@@ -33,35 +34,51 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	var rect: Rect2 = splash.call("_button_rect")
-	print("button_rect=", rect)
 	_move_mouse((rect.position + rect.size * 0.5) * scale)
 	frames = 0
 	while not splash.get("_hover") and frames < 60:
 		await get_tree().process_frame
 		frames += 1
 	print("hover_on_button=", splash.get("_hover"))
-	print("mouse_seen=", splash.call("get_global_mouse_position"))
-	var before := boy.position
 	_click((rect.position + rect.size * 0.5) * scale)
-	await get_tree().process_frame
-	print("start_inert=", is_instance_valid(splash) and get_tree().paused and boy.position == before)
-
+	frames = 0
+	while frames < 120:
+		var cs := get_tree().current_scene
+		if cs != null and cs.scene_file_path == "res://scenes/citizen_evil.tscn":
+			break
+		await get_tree().process_frame
+		frames += 1
+	print("entered_game=", get_tree().current_scene.scene_file_path)
 	_key(KEY_ESCAPE)
 	frames = 0
-	while is_instance_valid(splash) and frames < 120:
+	while frames < 120:
+		var cs2 := get_tree().current_scene
+		if cs2 != null and cs2.scene_file_path == "res://scenes/room2.tscn" and _splash() != null:
+			break
 		await get_tree().process_frame
 		frames += 1
-	print("esc_closed=", not is_instance_valid(splash))
+	await get_tree().process_frame
+	var splash2 := _splash()
+	print("returned_splash=", splash2 != null)
+	print("returned_paused=", get_tree().paused)
+	var boy2: Node2D = get_tree().current_scene.get_node("Boy")
+	var tv2: Node2D = get_tree().current_scene.get_node("TV")
+	print("boy_carried=", boy2.position)
+	_key(KEY_ESCAPE)
+	frames = 0
+	while is_instance_valid(splash2) and frames < 120:
+		await get_tree().process_frame
+		frames += 1
+	print("esc_closed=", not is_instance_valid(splash2))
 	print("unpaused=", not get_tree().paused)
 
-	# The room keeps working afterwards: the boy walks again and the TV reopens.
 	_click(Vector2(300, 600) * scale)
 	frames = 0
-	while boy.position.distance_to(Vector2(300, 600)) > 4.0 and frames < 600:
+	while boy2.position.distance_to(Vector2(300, 600)) > 4.0 and frames < 600:
 		await get_tree().process_frame
 		frames += 1
-	print("walks_after_close=", boy.position.distance_to(Vector2(300, 600)) <= 4.0)
-	_click(tv.call("global_rect").get_center() * scale)
+	print("walks_after_close=", boy2.position.distance_to(Vector2(300, 600)) <= 4.0)
+	_click(tv2.call("global_rect").get_center() * scale)
 	frames = 0
 	while _splash() == null and frames < 600:
 		await get_tree().process_frame
@@ -76,7 +93,7 @@ func _ready() -> void:
 		frames += 1
 	print("cross_closed=", not is_instance_valid(again))
 	print("unpaused_cross=", not get_tree().paused)
-	_click(tv.call("global_rect").get_center() * scale)
+	_click(tv2.call("global_rect").get_center() * scale)
 	frames = 0
 	while _splash() == null and frames < 600:
 		await get_tree().process_frame

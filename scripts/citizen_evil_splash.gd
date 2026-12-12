@@ -2,8 +2,8 @@
 extends Node2D
 ## "Citizen Evil" minigame splash, opened as a full-screen overlay when the boy
 ## reaches the TV in room2. Cartoon zombies, a Start Game button and a cross Exit button.
-## The minigame itself is not built yet: Start Game is inert; the cross, Esc or
-## right-click closes the splash and returns to the room.
+## Start Game enters the 3D hospital room; the cross, Esc or right-click closes
+## the splash and returns to the room.
 ## @tool so the screen is visible while editing; gameplay callbacks are editor-guarded.
 
 const BUTTON_SIZE := Vector2(380, 76)
@@ -74,7 +74,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _start_game() -> void:
-	pass
+	get_tree().paused = false
+	queue_free()
+	get_tree().change_scene_to_file("res://scenes/citizen_evil.tscn")
 
 
 func _close() -> void:

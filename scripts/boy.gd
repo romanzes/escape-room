@@ -19,6 +19,11 @@ const SHOES := Color("#2c3e50")
 
 const Pickup := preload("res://scripts/pickup.gd")
 
+## Survive the trip into the minigame and back, like the inventory's carried state.
+static var carried_position := Vector2.ZERO
+static var has_carried_position := false
+static var reopen_splash := false
+
 @export var door: ColorRect
 @export var tv: Node2D
 @export var inventory: Node2D
@@ -38,7 +43,12 @@ var held_item := ""
 
 
 func _ready() -> void:
+	if has_carried_position:
+		position = carried_position
 	_target = position
+	if reopen_splash:
+		reopen_splash = false
+		_open_minigame()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -98,6 +108,8 @@ func set_held_item(id: String) -> void:
 
 
 func _open_minigame() -> void:
+	carried_position = position
+	has_carried_position = true
 	var splash: Node = load("res://scenes/citizen_evil_splash.tscn").instantiate()
 	get_tree().root.add_child(splash)
 	get_tree().paused = true
