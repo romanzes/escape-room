@@ -144,6 +144,7 @@ offset_bottom = 585.0
 mouse_filter = 2
 color = Color(0.6627451, 0.26666668, 0.26666668, 1)
 
-[node name="Boy" type="Node2D" parent="." unique_id=1744399050]
+[node name="Boy" type="Node2D" parent="." unique_id=1744399050 node_paths=PackedStringArray("door")]
 position = Vector2(640, 500)
 script = ExtResource("1_36trf")
+door = NodePath("../Door")
