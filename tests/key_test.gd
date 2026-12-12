@@ -1,6 +1,6 @@
 extends Node
-## Temporary headless verification of the golden key: walk to it, pick it up,
-## and the inventory column gains the item.
+## Temporary headless verification of pickable items: walk to each, pick it up,
+## and the inventory column gains the items in order.
 
 
 func _ready() -> void:
@@ -10,18 +10,19 @@ func _ready() -> void:
 	get_tree().current_scene = room
 	await get_tree().process_frame
 	var boy: Node2D = room.get_node("Boy")
-	var key: Node2D = room.get_node("Key")
 	var inv: Node2D = room.get_node("Inventory")
 	var win := get_window().size
 	var scale := minf(win.x / 1280.0, win.y / 720.0)
 	print("items_before=", inv.get("items").size())
-	_click(key.position * scale)
-	var frames := 0
-	while not key.get("taken") and frames < 600:
-		await get_tree().process_frame
-		frames += 1
-	print("taken=", key.get("taken"))
-	print("has_key=", boy.get("has_key"))
+	for name in ["Key", "Apple", "Sock"]:
+		var item: Node2D = room.get_node(name)
+		_click(item.position * scale)
+		var frames := 0
+		while not item.get("taken") and frames < 600:
+			await get_tree().process_frame
+			frames += 1
+		print(name, "_taken=", item.get("taken"))
+	print("held_item=", boy.get("held_item"))
 	print("items_after=", inv.get("items"))
 	get_tree().quit()
 

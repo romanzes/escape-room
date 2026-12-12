@@ -2,7 +2,7 @@
 extends Node2D
 ## A 12-year-old boy drawn in code. Click anywhere on the floor and he walks there.
 ## Clicking the door sends him to it and reports that it is locked.
-## Clicking the key sends him to it and picks it up into the inventory.
+## Clicking a pickable item sends him to it and picks it up into the inventory.
 ## @tool so the character is visible while editing; gameplay callbacks are editor-guarded.
 
 const SPEED := 240.0
@@ -16,10 +16,9 @@ const SHIRT := Color("#c0392b")
 const SHORTS := Color("#3b6ea5")
 const SHOES := Color("#2c3e50")
 
-const Key := preload("res://scripts/key.gd")
+const Pickup := preload("res://scripts/pickup.gd")
 
 @export var door: ColorRect
-@export var key: Node2D
 @export var inventory: Node2D
 
 var _target := Vector2.ZERO
@@ -27,10 +26,10 @@ var _walking := false
 var _phase := 0.0
 var _facing := 1.0
 var _pending_message := ""
-var _pending_pickup := false
+var _pending_pickup: Node2D = null
 var _message := ""
 var _message_left := 0.0
-var has_key := false
+var held_item := ""
 
 
 func _ready() -> void:
@@ -44,16 +43,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		var point := get_global_mouse_position()
 		if door.get_global_rect().has_point(point):
 			_pending_message = "door_locked"
-			_pending_pickup = false
+			_pending_pickup = null
 			walk_to(Vector2(door.global_position.x + door.size.x * 0.5, FLOOR_MIN.y + 20.0))
-		elif key != null and not key.taken and key.global_rect().has_point(point):
-			_pending_message = ""
-			_pending_pickup = true
-			walk_to(key.position)
 		else:
 			_pending_message = ""
-			_pending_pickup = false
-			walk_to(point)
+			_pending_pickup = _pickup_at(point)
+			if _pending_pickup != null:
+				walk_to(_pending_pickup.position)
+			else:
+				walk_to(point)
+
+
+func _pickup_at(point: Vector2) -> Node2D:
+	for p in get_tree().get_nodes_in_group("pickup"):
+		if not p.taken and p.global_rect().has_point(point):
+			return p
+	return null
 
 
 func walk_to(point: Vector2) -> void:
@@ -81,13 +86,14 @@ func _physics_process(delta: float) -> void:
 	if to_target.length() <= 4.0:
 		position = _target
 		_walking = false
-		if _pending_pickup:
-			_pending_pickup = false
-			if key != null and not key.taken:
-				key.pick_up()
-				has_key = true
+		if _pending_pickup != null:
+			var p := _pending_pickup
+			_pending_pickup = null
+			if not p.taken:
+				p.pick_up()
+				held_item = p.item_id
 				if inventory != null:
-					inventory.add_item("golden_key")
+					inventory.add_item(p.item_id)
 		if _pending_message != "":
 			_message = Loc.text(_pending_message)
 			_message_left = MESSAGE_SECONDS
@@ -128,8 +134,8 @@ func _draw() -> void:
 	draw_circle(Vector2(3, -102), 1.8, Color("#2c3e50"))
 	draw_circle(Vector2(9, -102), 1.8, Color("#2c3e50"))
 	draw_rect(Rect2(4, -95, 5, 1.5), Color("#c08552"))
-	if has_key:
-		Key.draw_key_icon(self, Vector2(20, -58), 0.5)
+	if held_item != "":
+		Pickup.draw_icon(self, held_item, Vector2(20, -58), 0.5)
 
 	if _message != "":
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

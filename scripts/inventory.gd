@@ -3,7 +3,7 @@ extends Node2D
 ## Right-side inventory: a single column of item slots, drawn only while holding items.
 ## @tool so the column is visible while editing; gameplay callbacks are editor-guarded.
 
-const Key := preload("res://scripts/key.gd")
+const Pickup := preload("res://scripts/pickup.gd")
 
 const SLOT := 64.0
 const MARGIN := 16.0
@@ -25,5 +25,4 @@ func _draw() -> void:
 		var r := Rect2(x, MARGIN + i * (SLOT + MARGIN), SLOT, SLOT)
 		draw_rect(r, Color("#333f4b"))
 		draw_rect(r, Color("#8fa3b8"), false, 2.0)
-		if items[i] == "golden_key":
-			Key.draw_key_icon(self, r.get_center(), 1.0)
+		Pickup.draw_icon(self, items[i], r.get_center(), 1.0)
