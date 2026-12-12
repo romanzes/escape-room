@@ -2,6 +2,7 @@
 extends Node2D
 ## Right-side inventory: a single column of item slots, drawn only while holding items.
 ## Clicking a slot selects it and the boy holds that item; clicking it again deselects.
+## Contents and selection survive room changes via the static carried state.
 ## @tool so the column is visible while editing; gameplay callbacks are editor-guarded.
 
 const Pickup := preload("res://scripts/pickup.gd")
@@ -9,14 +10,26 @@ const Pickup := preload("res://scripts/pickup.gd")
 const SLOT := 64.0
 const MARGIN := 16.0
 
+static var carried: Array[String] = []
+static var carried_selected := -1
+
 @export var boy: Node2D
 
 var items: Array[String] = []
 var selected := -1
 
 
+func _ready() -> void:
+	items = carried.duplicate()
+	selected = carried_selected
+	if boy != null:
+		boy.set_held_item("" if selected < 0 or selected >= items.size() else items[selected])
+	queue_redraw()
+
+
 func add_item(id: String) -> void:
 	items.append(id)
+	carried = items.duplicate()
 	queue_redraw()
 
 
@@ -39,6 +52,7 @@ func _input(event: InputEvent) -> void:
 			if rects[i].has_point(point):
 				get_viewport().set_input_as_handled()
 				selected = -1 if selected == i else i
+				carried_selected = selected
 				queue_redraw()
 				if boy != null:
 					boy.set_held_item("" if selected < 0 else items[selected])

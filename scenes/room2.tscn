@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dgqchatgs41o7" path="res://scripts/boy.gd" id="1_boy"]
+[ext_resource type="Script" uid="uid://j8ptsb16svem" path="res://scripts/settings_button.gd" id="2_set"]
+[ext_resource type="Script" uid="uid://wwpksu1xg6ii" path="res://scripts/inventory.gd" id="3_inv"]
+[ext_resource type="Script" uid="uid://di0e855snkueb" path="res://scripts/tv.gd" id="4_tv"]
+
+[node name="Room2" type="Node2D"]
+
+[node name="Wall" type="ColorRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 220.0
+mouse_filter = 2
+color = Color(0.3647059, 0.42745098, 0.49411765, 1)
+
+[node name="Baseboard" type="ColorRect" parent="."]
+offset_top = 208.0
+offset_right = 1280.0
+offset_bottom = 222.0
+mouse_filter = 2
+color = Color(0.24313726, 0.2901961, 0.3372549, 1)
+
+[node name="Floor" type="ColorRect" parent="."]
+offset_top = 222.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+color = Color(0.5411765, 0.3529412, 0.2, 1)
+
+[node name="Plank1" type="ColorRect" parent="Floor"]
+layout_mode = 0
+offset_top = 83.0
+offset_right = 1280.0
+offset_bottom = 86.0
+mouse_filter = 2
+color = Color(0.47843137, 0.30588236, 0.16862746, 1)
+
+[node name="Plank2" type="ColorRect" parent="Floor"]
+layout_mode = 0
+offset_top = 166.0
+offset_right = 1280.0
+offset_bottom = 169.0
+mouse_filter = 2
+color = Color(0.47843137, 0.30588236, 0.16862746, 1)
+
+[node name="Plank3" type="ColorRect" parent="Floor"]
+layout_mode = 0
+offset_top = 249.0
+offset_right = 1280.0
+offset_bottom = 252.0
+mouse_filter = 2
+color = Color(0.47843137, 0.30588236, 0.16862746, 1)
+
+[node name="Table" type="ColorRect" parent="."]
+offset_left = 480.0
+offset_top = 180.0
+offset_right = 800.0
+offset_bottom = 220.0
+mouse_filter = 2
+color = Color(0.42, 0.267, 0.137, 1)
+
+[node name="TableLegL" type="ColorRect" parent="."]
+offset_left = 500.0
+offset_top = 220.0
+offset_right = 520.0
+offset_bottom = 280.0
+mouse_filter = 2
+color = Color(0.35, 0.22, 0.11, 1)
+
+[node name="TableLegR" type="ColorRect" parent="."]
+offset_left = 760.0
+offset_top = 220.0
+offset_right = 780.0
+offset_bottom = 280.0
+mouse_filter = 2
+color = Color(0.35, 0.22, 0.11, 1)
+
+[node name="TV" type="Node2D" parent="."]
+position = Vector2(600, 180)
+script = ExtResource("4_tv")
+
+[node name="Boy" type="Node2D" parent="." node_paths=PackedStringArray("inventory")]
+position = Vector2(640, 500)
+script = ExtResource("1_boy")
+inventory = NodePath("../Inventory")
+next_room = ""
+
+[node name="SettingsButton" type="Node2D" parent="."]
+script = ExtResource("2_set")
+
+[node name="Inventory" type="Node2D" parent="." node_paths=PackedStringArray("boy")]
+script = ExtResource("3_inv")
+boy = NodePath("../Boy")

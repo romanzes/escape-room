@@ -20,6 +20,7 @@ const Pickup := preload("res://scripts/pickup.gd")
 
 @export var door: ColorRect
 @export var inventory: Node2D
+@export var next_room := "res://scenes/room2.tscn"
 
 var _target := Vector2.ZERO
 var _walking := false
@@ -27,6 +28,7 @@ var _phase := 0.0
 var _facing := 1.0
 var _pending_door := false
 var _pending_pickup: Node2D = null
+var _exiting := false
 var _message := ""
 var _message_left := 0.0
 var held_item := ""
@@ -41,10 +43,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var point := get_global_mouse_position()
-		if door.get_global_rect().has_point(point):
-			_pending_door = true
+		if door != null and door.get_global_rect().has_point(point):
 			_pending_pickup = null
-			walk_to(_door_approach())
+			if door.is_open:
+				_exit_through_door()
+			else:
+				_pending_door = true
+				walk_to(_door_approach())
 		else:
 			_pending_door = false
 			_pending_pickup = _pickup_at(point)
@@ -56,6 +61,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _door_approach() -> Vector2:
 	return Vector2(door.global_position.x + door.size.x * 0.5, FLOOR_MIN.y + 20.0)
+
+
+## Walks into the doorway (off the floor clamp); arriving loads the next room.
+func _exit_through_door() -> void:
+	_message = ""
+	_message_left = 0.0
+	_exiting = true
+	_walking = true
+	_target = Vector2(door.global_position.x + door.size.x * 0.5, door.global_position.y + door.size.y * 0.5)
+	queue_redraw()
 
 
 func _pickup_at(point: Vector2) -> Node2D:
@@ -103,14 +118,21 @@ func _physics_process(delta: float) -> void:
 				p.pick_up()
 				if inventory != null:
 					inventory.add_item(p.item_id)
-		if _pending_door or position.distance_to(_door_approach()) <= 30.0:
+		if _exiting:
+			_exiting = false
+			if next_room != "":
+				get_tree().change_scene_to_file(next_room)
+			return
+		if door != null and (_pending_door or position.distance_to(_door_approach()) <= 30.0):
 			_pending_door = false
-			if not door.is_open:
-				if held_item == "golden_key":
-					door.open()
-					_message = Loc.text("door_open")
-				else:
-					_message = Loc.text("door_locked")
+			if door.is_open:
+				_exit_through_door()
+			elif held_item == "golden_key":
+				door.open()
+				_message = Loc.text("door_open")
+				_message_left = MESSAGE_SECONDS
+			else:
+				_message = Loc.text("door_locked")
 				_message_left = MESSAGE_SECONDS
 		queue_redraw()
 		return
