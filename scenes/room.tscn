@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dgqchatgs41o7" path="res://scripts/boy.gd" id="1_36trf"]
 [ext_resource type="Script" uid="uid://j8ptsb16svem" path="res://scripts/settings_button.gd" id="2_ffxv4"]
+[ext_resource type="Script" uid="uid://dww0lh7qe0bx6" path="res://scripts/key.gd" id="3_key"]
+[ext_resource type="Script" uid="uid://wwpksu1xg6ii" path="res://scripts/inventory.gd" id="4_inv"]
 
 [node name="Room" type="Node2D" unique_id=62796992]
 
@@ -145,10 +147,19 @@ offset_bottom = 585.0
 mouse_filter = 2
 color = Color(0.6627451, 0.26666668, 0.26666668, 1)
 
-[node name="Boy" type="Node2D" parent="." unique_id=1744399050 node_paths=PackedStringArray("door")]
+[node name="Boy" type="Node2D" parent="." unique_id=1744399050 node_paths=PackedStringArray("door", "key", "inventory")]
 position = Vector2(640, 500)
 script = ExtResource("1_36trf")
 door = NodePath("../Door")
+key = NodePath("../Key")
+inventory = NodePath("../Inventory")
 
 [node name="SettingsButton" type="Node2D" parent="." unique_id=1138984993]
 script = ExtResource("2_ffxv4")
+
+[node name="Key" type="Node2D" parent="."]
+position = Vector2(900, 450)
+script = ExtResource("3_key")
+
+[node name="Inventory" type="Node2D" parent="."]
+script = ExtResource("4_inv")
