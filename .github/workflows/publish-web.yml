@@ -3,7 +3,7 @@ name: Build Web and Publish to itch.io
 on:
   push:
     branches:
-      - main
+      - master
 
 env:
   GODOT_VERSION: "4.8"
