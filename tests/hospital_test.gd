@@ -34,9 +34,9 @@ func _ready() -> void:
 	_key(KEY_UP, true)
 	await _frames(240)
 	_key(KEY_UP, false)
-	print("wall_stops=", officer.position.z > -3.9 and officer.position.z < -3.0)
+	print("wall_stops_north=", officer.position.z > -3.8 and officer.position.z < -3.5)
 
-	officer.position = Vector3(-3.0, 0, 1.8)
+	officer.position = Vector3(-3.0, 0, 0.0)
 	await _frames(2)
 	print("cut_to_cam_a=", cam_a.current)
 	officer.position = Vector3(4.0, 0, 1.8)
@@ -46,6 +46,30 @@ func _ready() -> void:
 	officer.rotation = Vector3.ZERO
 	await _frames(2)
 	print("back_to_cam_b=", cam_b.current)
+
+	var covered := true
+	for i in 15:
+		for j in 10:
+			var x := -5.6 + i * 0.8
+			var z := -3.6 + j * 0.8
+			if _occupied(x, z):
+				continue
+			var cam := _zone_cam(cam_a, cam_b, cam_c, x, z)
+			for y in [0.0, 1.9]:
+				if not _in_view(cam, Vector3(x, y, z)):
+					covered = false
+					print("uncovered=", cam.name, " ", Vector3(x, y, z))
+	print("floor_fully_covered=", covered)
+	# The NE corner itself is cabinet footprint; probe the empty floor beside it.
+	for corner in [Vector2(-5.6, -3.6), Vector2(-5.6, 3.6), Vector2(4.0, -3.6), Vector2(5.6, -2.4), Vector2(5.6, 3.6)]:
+		officer.position = Vector3(corner.x, 0, corner.y)
+		await _frames(2)
+		var cam := cam_a if cam_a.current else (cam_b if cam_b.current else cam_c)
+		var reached := officer.position.distance_to(Vector3(corner.x, 0, corner.y)) < 0.01
+		var seen := _in_view(cam, officer.position) and _in_view(cam, officer.position + Vector3(0, 1.9, 0))
+		print("corner_", corner, "=", reached and seen)
+	officer.position = Vector3(0.5, 0, 1.8)
+	await _frames(2)
 
 	var rects: Dictionary = hud.call("_pad_rects")
 	var up: Rect2 = rects["up"]
@@ -81,6 +105,37 @@ func _ready() -> void:
 	print("esc_exit_scene=", get_tree().current_scene.scene_file_path)
 	print("esc_exit_splash=", _splash() != null)
 	get_tree().quit()
+
+
+## Frustum test at the game's 16:9 aspect; the headless window is square, so
+## Camera3D.is_position_in_frustum would use the wrong horizontal FOV.
+func _in_view(cam: Camera3D, p: Vector3) -> bool:
+	var local := cam.global_transform.affine_inverse() * p
+	if local.z >= -0.05:
+		return false
+	var tv := tan(deg_to_rad(cam.fov) * 0.5)
+	var th := tv * (1280.0 / 720.0)
+	return absf(local.x) <= -local.z * th and absf(local.y) <= -local.z * tv
+
+
+## Prop footprints grown by the officer radius: not empty floor.
+func _occupied(x: float, z: float) -> bool:
+	if z >= -3.6 and z <= -0.8:
+		if (x >= -4.45 and x <= -2.75) or (x >= -1.75 and x <= -0.05):
+			return true
+	if x >= 4.35 and z <= -2.75:
+		return true
+	if x >= -2.7 and x <= -1.7 and z >= -3.1 and z <= -2.1:
+		return true
+	return false
+
+
+func _zone_cam(a: Camera3D, b: Camera3D, c: Camera3D, x: float, z: float) -> Camera3D:
+	if x >= 2.0:
+		return c if z >= -1.0 else a
+	if z >= 1.0 or x >= -1.5:
+		return b
+	return a
 
 
 func _splash() -> Node:

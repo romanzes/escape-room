@@ -1,7 +1,8 @@
 extends Node3D
 ## Citizen Evil first screen: a hospital room seen through classic fixed cameras.
-## Tank controls from the arrow keys or the on-screen pad; crossing a zone boundary
-## cuts to the next fixed angle. Esc or the cross returns to the splash over room2.
+## Tank controls from the arrow keys or the on-screen pad; crossing a floor-zone
+## boundary cuts to the next fixed angle. Esc or the cross returns to the splash
+## over room2.
 
 const Boy := preload("res://scripts/boy.gd")
 
@@ -48,8 +49,17 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_camera() -> void:
-	var x := officer.position.x
-	var cam := cam_a if x < -1.5 else (cam_b if x < 2.0 else cam_c)
+	# Five floor zones; each lies wholly inside its camera's frustum, so every
+	# empty floor point stays in view. The east-north zone looks back across the
+	# room from CamA because CamC's own corner is blind below it.
+	var p := officer.position
+	var cam: Camera3D
+	if p.x >= 2.0:
+		cam = cam_c if p.z >= -1.0 else cam_a
+	elif p.z >= 1.0 or p.x >= -1.5:
+		cam = cam_b
+	else:
+		cam = cam_a
 	if cam == _current_cam:
 		return
 	_current_cam = cam
