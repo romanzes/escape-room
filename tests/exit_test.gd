@@ -14,8 +14,8 @@ func _ready() -> void:
 	var door: ColorRect = room.get_node("Door")
 	var win := get_window().size
 	var scale := minf(win.x / 1280.0, win.y / 720.0)
-	var chest: ColorRect = room.get_node("Drawers")
-	_click((chest.get_global_rect().position + chest.size * 0.5) * scale)
+	var chest: Node2D = room.get_node("Drawers")
+	_click(chest.call("global_rect").get_center() * scale)
 	var frames := 0
 	while frames < 600:
 		var cs := get_tree().current_scene
@@ -25,7 +25,8 @@ func _ready() -> void:
 		frames += 1
 	var ds: Node2D = get_tree().current_scene
 	_click(ds.call("front_rect", 1).get_center() * scale)
-	await get_tree().process_frame
+	for i in 25:
+		await get_tree().process_frame
 	_click(ds.call("key_rect").get_center() * scale)
 	await get_tree().process_frame
 	_click(ds.call("back_rect").get_center() * scale)

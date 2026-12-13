@@ -26,7 +26,7 @@ static var has_carried_position := false
 static var reopen_splash := false
 
 @export var door: ColorRect
-@export var drawers: ColorRect
+@export var drawers: Node2D
 @export var tv: Node2D
 @export var inventory: Node2D
 @export var next_room := "res://scenes/room2.tscn"
@@ -68,12 +68,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				_pending_door = true
 				walk_to(_door_approach())
-		elif drawers != null and drawers.get_global_rect().has_point(point):
+		elif drawers != null and drawers.global_rect().has_point(point):
 			_pending_door = false
 			_pending_pickup = null
 			_pending_tv = false
 			_pending_drawers = true
-			walk_to(_drawers_approach())
+			walk_to(drawers.approach_point())
 		elif tv != null and tv.global_rect().has_point(point):
 			_pending_door = false
 			_pending_drawers = false
@@ -95,8 +95,6 @@ func _door_approach() -> Vector2:
 	return Vector2(door.global_position.x + door.size.x * 0.5, FLOOR_MIN.y + 20.0)
 
 
-func _drawers_approach() -> Vector2:
-	return Vector2(drawers.global_position.x + drawers.size.x * 0.5, FLOOR_MIN.y + 20.0)
 
 
 ## Walks into the doorway (off the floor clamp); arriving loads the next room.

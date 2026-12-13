@@ -16,8 +16,8 @@ func _ready() -> void:
 	var win := get_window().size
 	var scale := minf(win.x / 1280.0, win.y / 720.0)
 	print("items_before=", inv.get("items").size())
-	var chest: ColorRect = room.get_node("Drawers")
-	_click((chest.get_global_rect().position + chest.size * 0.5) * scale)
+	var chest: Node2D = room.get_node("Drawers")
+	_click(chest.call("global_rect").get_center() * scale)
 	var frames := 0
 	while frames < 600:
 		var cs := get_tree().current_scene
@@ -29,14 +29,28 @@ func _ready() -> void:
 	var ds: Node2D = get_tree().current_scene
 	var D := preload("res://scripts/drawers.gd")
 	_click(ds.call("front_rect", 0).get_center() * scale)
-	await get_tree().process_frame
+	for i in 5:
+		await get_tree().process_frame
+	var mid: float = ds.get("_slide")[0]
+	print("drawer_slides=", mid > 0.0 and mid < 1.0)
+	for i in 30:
+		await get_tree().process_frame
+	print("slide_settles_open=", ds.get("_slide")[0] == 1.0)
 	var open0: bool = D.drawer_open[0]
 	_click(ds.call("front_rect", 0).get_center() * scale)
 	await get_tree().process_frame
 	print("drawer_toggles=", open0 and not D.drawer_open[0])
+	for i in 30:
+		await get_tree().process_frame
+	print("slide_settles_closed=", ds.get("_slide")[0] == 0.0)
 	_click(ds.call("key_rect").get_center() * scale)
-	await get_tree().process_frame
+	for i in 5:
+		await get_tree().process_frame
 	print("key_hidden_while_closed=", not D.key_taken and D.drawer_open[1])
+	print("key_rides_hidden_mid=", not ds.call("_key_visible"))
+	for i in 25:
+		await get_tree().process_frame
+	print("key_rides_visible=", ds.call("_key_visible"))
 	_click(ds.call("key_rect").get_center() * scale)
 	await get_tree().process_frame
 	print("key_taken=", D.key_taken)
@@ -64,7 +78,7 @@ func _ready() -> void:
 	boy = room.get_node("Boy")
 	inv = room.get_node("Inventory")
 	print("back_to_room=", room.scene_file_path)
-	print("boy_at_drawers=", boy.position.distance_to(Vector2(590, 280)) < 1.0)
+	print("boy_at_drawers=", boy.position.distance_to(Vector2(590, 380)) < 1.0)
 	print("key_in_inventory=", inv.get("items").has("golden_key"))
 	for name in ["Apple", "Sock"]:
 		var item: Node2D = room.get_node(name)
