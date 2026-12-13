@@ -15,9 +15,12 @@ const Boy := preload("res://scripts/boy.gd")
 
 var _current_cam: Camera3D = null
 var _t := 0.0
+var _flicker_at := 0.0
+var _flicker_until := -1.0
 
 
 func _ready() -> void:
+	_flicker_at = randf_range(5.0, 10.0)
 	_update_camera()
 
 
@@ -42,10 +45,15 @@ func _physics_process(delta: float) -> void:
 	officer.walk_input = clampf(walk + hud.walk_held, -1.0, 1.0)
 	officer.turn_input = clampf(turn + hud.turn_held, -1.0, 1.0)
 	_update_camera()
-	# The dying fluorescent tube over the beds stutters irregularly.
+	# The dying fluorescent tube over the beds stays lit, then stutters in a
+	# short burst once every 5-10 s.
 	if flicker_light != null:
-		var on := fmod(_t, 3.7) > 0.25 and sin(_t * 31.0) > -0.85
-		flicker_light.visible = on
+		if _flicker_until < 0.0 and _t >= _flicker_at:
+			_flicker_until = _t + 0.45
+			_flicker_at = _t + randf_range(5.0, 10.0)
+		elif _flicker_until >= 0.0 and _t >= _flicker_until:
+			_flicker_until = -1.0
+		flicker_light.visible = _flicker_until < 0.0 or sin(_t * 31.0) > -0.85
 
 
 func _update_camera() -> void:

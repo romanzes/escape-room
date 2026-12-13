@@ -20,6 +20,30 @@ func _ready() -> void:
 	var scale := minf(win.x / 1280.0, win.y / 720.0)
 	print("spawn_cam_b=", cam_b.current)
 
+	# Observe from t~0 so the first scheduled burst is inside the window.
+	var flicker: OmniLight3D = game.get_node("FlickerLight")
+	var off: Array[float] = []
+	for i in 2160:
+		await get_tree().process_frame
+		if not flicker.visible:
+			off.append(i / 60.0)
+	var bursts: Array = []
+	for t in off:
+		if bursts.is_empty() or t - bursts[-1][1] > 1.0:
+			bursts.append([t, t])
+		else:
+			bursts[-1][1] = t
+	var sparse: bool = off.size() > 0 and off[0] >= 4.9 and bursts.size() >= 3
+	for b in bursts:
+		if b[1] - b[0] > 0.6:
+			sparse = false
+	for i in range(1, bursts.size()):
+		var gap: float = bursts[i][0] - bursts[i - 1][0]
+		if gap < 4.75 or gap > 10.25:
+			sparse = false
+	print("flicker_bursts=", bursts.size())
+	print("flicker_sparse=", sparse)
+
 	_key(KEY_UP, true)
 	await _frames(60)
 	_key(KEY_UP, false)
