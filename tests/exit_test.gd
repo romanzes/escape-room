@@ -11,15 +11,35 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var boy: Node2D = room.get_node("Boy")
 	var inv: Node2D = room.get_node("Inventory")
-	var key: Node2D = room.get_node("Key")
 	var door: ColorRect = room.get_node("Door")
 	var win := get_window().size
 	var scale := minf(win.x / 1280.0, win.y / 720.0)
-	_click(key.position * scale)
+	var chest: ColorRect = room.get_node("Drawers")
+	_click((chest.get_global_rect().position + chest.size * 0.5) * scale)
 	var frames := 0
-	while not key.get("taken") and frames < 600:
+	while frames < 600:
+		var cs := get_tree().current_scene
+		if cs != null and cs.scene_file_path == "res://scenes/drawers.tscn":
+			break
 		await get_tree().process_frame
 		frames += 1
+	var ds: Node2D = get_tree().current_scene
+	_click(ds.call("front_rect", 1).get_center() * scale)
+	await get_tree().process_frame
+	_click(ds.call("key_rect").get_center() * scale)
+	await get_tree().process_frame
+	_click(ds.call("back_rect").get_center() * scale)
+	frames = 0
+	while frames < 600:
+		var cs2 := get_tree().current_scene
+		if cs2 != null and cs2.scene_file_path == "res://scenes/room.tscn":
+			break
+		await get_tree().process_frame
+		frames += 1
+	room = get_tree().current_scene
+	boy = room.get_node("Boy")
+	inv = room.get_node("Inventory")
+	door = room.get_node("Door")
 	var rects: Array = inv.call("slot_rects")
 	_click((rects[0].position + rects[0].size * 0.5) * scale)
 	await get_tree().process_frame

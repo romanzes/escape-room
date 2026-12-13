@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/drawers.gd" id="1_draw"]
+[ext_resource type="Script" uid="uid://wwpksu1xg6ii" path="res://scripts/inventory.gd" id="2_inv"]
+
+[node name="Drawers" type="Node2D" node_paths=PackedStringArray("inventory")]
+script = ExtResource("1_draw")
+inventory = NodePath("Inventory")
+
+[node name="Inventory" type="Node2D" parent="."]
+script = ExtResource("2_inv")

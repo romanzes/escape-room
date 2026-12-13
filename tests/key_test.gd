@@ -1,6 +1,7 @@
 extends Node
-## Temporary headless verification of pickable items: walk to each, pick it up,
-## the inventory column gains the items in order, and only a selected slot puts
+## Temporary headless verification of pickable items: the key hidden in the
+## drawers close-up (open/close, take, Back), walk to the floor items, the
+## inventory column gains the items in order, and only a selected slot puts
 ## an item in the boy's hand.
 
 
@@ -15,13 +16,63 @@ func _ready() -> void:
 	var win := get_window().size
 	var scale := minf(win.x / 1280.0, win.y / 720.0)
 	print("items_before=", inv.get("items").size())
-	for name in ["Key", "Apple", "Sock"]:
+	var chest: ColorRect = room.get_node("Drawers")
+	_click((chest.get_global_rect().position + chest.size * 0.5) * scale)
+	var frames := 0
+	while frames < 600:
+		var cs := get_tree().current_scene
+		if cs != null and cs.scene_file_path == "res://scenes/drawers.tscn":
+			break
+		await get_tree().process_frame
+		frames += 1
+	print("drawers_scene=", get_tree().current_scene.scene_file_path)
+	var ds: Node2D = get_tree().current_scene
+	var D := preload("res://scripts/drawers.gd")
+	_click(ds.call("front_rect", 0).get_center() * scale)
+	await get_tree().process_frame
+	var open0: bool = D.drawer_open[0]
+	_click(ds.call("front_rect", 0).get_center() * scale)
+	await get_tree().process_frame
+	print("drawer_toggles=", open0 and not D.drawer_open[0])
+	_click(ds.call("key_rect").get_center() * scale)
+	await get_tree().process_frame
+	print("key_hidden_while_closed=", not D.key_taken and D.drawer_open[1])
+	_click(ds.call("key_rect").get_center() * scale)
+	await get_tree().process_frame
+	print("key_taken=", D.key_taken)
+	var dinv: Node2D = ds.get_node("Inventory")
+	print("drawers_inventory=", dinv.get("items").has("golden_key"))
+	var drects: Array = dinv.call("slot_rects")
+	_click(drects[0].get_center() * scale)
+	await get_tree().process_frame
+	print("drawers_select=", dinv.get("selected") == 0)
+	_click(drects[0].get_center() * scale)
+	await get_tree().process_frame
+	print("drawers_deselect=", dinv.get("selected") == -1)
+	_click(ds.call("front_rect", 1).get_center() * scale)
+	await get_tree().process_frame
+	print("drawer_closes=", not D.drawer_open[1])
+	_click(ds.call("back_rect").get_center() * scale)
+	frames = 0
+	while frames < 600:
+		var cs2 := get_tree().current_scene
+		if cs2 != null and cs2.scene_file_path == "res://scenes/room.tscn":
+			break
+		await get_tree().process_frame
+		frames += 1
+	room = get_tree().current_scene
+	boy = room.get_node("Boy")
+	inv = room.get_node("Inventory")
+	print("back_to_room=", room.scene_file_path)
+	print("boy_at_drawers=", boy.position.distance_to(Vector2(590, 280)) < 1.0)
+	print("key_in_inventory=", inv.get("items").has("golden_key"))
+	for name in ["Apple", "Sock"]:
 		var item: Node2D = room.get_node(name)
 		_click(item.position * scale)
-		var frames := 0
-		while not item.get("taken") and frames < 600:
+		var wframes := 0
+		while not item.get("taken") and wframes < 600:
 			await get_tree().process_frame
-			frames += 1
+			wframes += 1
 		print(name, "_taken=", item.get("taken"))
 	print("held_item=", boy.get("held_item"))
 	print("items_after=", inv.get("items"))

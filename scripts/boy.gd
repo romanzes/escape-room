@@ -3,6 +3,7 @@ extends Node2D
 ## A 12-year-old boy drawn in code. Click anywhere on the floor and he walks there.
 ## Clicking the door sends him to it and reports that it is locked.
 ## Clicking a pickable item sends him to it and picks it up into the inventory.
+## Clicking the drawers sends him to them and opens the drawers close-up.
 ## Clicking the TV sends him to it and opens the minigame splash.
 ## @tool so the character is visible while editing; gameplay callbacks are editor-guarded.
 
@@ -25,6 +26,7 @@ static var has_carried_position := false
 static var reopen_splash := false
 
 @export var door: ColorRect
+@export var drawers: ColorRect
 @export var tv: Node2D
 @export var inventory: Node2D
 @export var next_room := "res://scenes/room2.tscn"
@@ -34,6 +36,7 @@ var _walking := false
 var _phase := 0.0
 var _facing := 1.0
 var _pending_door := false
+var _pending_drawers := false
 var _pending_tv := false
 var _pending_pickup: Node2D = null
 var _exiting := false
@@ -58,19 +61,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		var point := get_global_mouse_position()
 		if door != null and door.get_global_rect().has_point(point):
 			_pending_pickup = null
+			_pending_drawers = false
 			_pending_tv = false
 			if door.is_open:
 				_exit_through_door()
 			else:
 				_pending_door = true
 				walk_to(_door_approach())
+		elif drawers != null and drawers.get_global_rect().has_point(point):
+			_pending_door = false
+			_pending_pickup = null
+			_pending_tv = false
+			_pending_drawers = true
+			walk_to(_drawers_approach())
 		elif tv != null and tv.global_rect().has_point(point):
 			_pending_door = false
+			_pending_drawers = false
 			_pending_pickup = null
 			_pending_tv = true
 			walk_to(tv.approach_point())
 		else:
 			_pending_door = false
+			_pending_drawers = false
 			_pending_tv = false
 			_pending_pickup = _pickup_at(point)
 			if _pending_pickup != null:
@@ -81,6 +93,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _door_approach() -> Vector2:
 	return Vector2(door.global_position.x + door.size.x * 0.5, FLOOR_MIN.y + 20.0)
+
+
+func _drawers_approach() -> Vector2:
+	return Vector2(drawers.global_position.x + drawers.size.x * 0.5, FLOOR_MIN.y + 20.0)
 
 
 ## Walks into the doorway (off the floor clamp); arriving loads the next room.
@@ -156,6 +172,12 @@ func _physics_process(delta: float) -> void:
 			_pending_tv = false
 			_open_minigame()
 			queue_redraw()
+			return
+		if _pending_drawers:
+			_pending_drawers = false
+			carried_position = position
+			has_carried_position = true
+			get_tree().change_scene_to_file("res://scenes/drawers.tscn")
 			return
 		if door != null and (_pending_door or position.distance_to(_door_approach()) <= 30.0):
 			_pending_door = false

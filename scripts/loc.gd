@@ -8,6 +8,7 @@ const STRINGS := {
 	"door_open": {"en": "The door is open.", "ru": "Дверь открыта."},
 	"settings": {"en": "Settings", "ru": "Настройки"},
 	"start_game": {"en": "Start Game", "ru": "Начать игру"},
+	"back": {"en": "Back", "ru": "Назад"},
 }
 
 
