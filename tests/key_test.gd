@@ -78,7 +78,8 @@ func _ready() -> void:
 	boy = room.get_node("Boy")
 	inv = room.get_node("Inventory")
 	print("back_to_room=", room.scene_file_path)
-	print("boy_at_drawers=", boy.position.distance_to(Vector2(590, 380)) < 1.0)
+	var chest2: Node2D = room.get_node("Drawers")
+	print("boy_at_drawers=", boy.position.distance_to(chest2.call("approach_point")) < 1.0)
 	print("key_in_inventory=", inv.get("items").has("golden_key"))
 	for name in ["Apple", "Sock"]:
 		var item: Node2D = room.get_node(name)

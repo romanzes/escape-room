@@ -14,8 +14,8 @@ const KEY_DRAWER := 1
 const FRONT := Rect2(330, 300, 560, 300)
 const DEPTH := Vector2(0, -160)
 const SLIDE := Vector2(0, 60)
-## The key rests this far behind the drawer front, so it rides the slide and
-## only emerges once the drawer is out far enough to show it.
+## The key rests this far behind the drawer front and rides the slide; the chest
+## front occludes it until the slide brings it out into the opening.
 const KEY_DEPTH := 30.0
 const BACK := Rect2(24, 24, 120, 48)
 
@@ -134,7 +134,6 @@ func _draw() -> void:
 	var tr := FRONT.position + Vector2(FRONT.size.x, 0)
 	_quad(tl, tr, tr + DEPTH, tl + DEPTH, WOOD_TOP)
 	draw_rect(FRONT, WOOD)
-	draw_rect(FRONT, WOOD_SIDE, false, 3.0)
 	for i in 3:
 		if _slide[i] <= 0.01:
 			continue
@@ -142,9 +141,19 @@ func _draw() -> void:
 		var p := SLIDE * _slide[i]
 		draw_rect(s, INTERIOR)
 		_quad(s.position, s.position + Vector2(s.size.x, 0), s.position + Vector2(s.size.x, 0) + p, s.position + p, INNER_FLOOR)
-		if i == KEY_DRAWER and not key_taken and _key_visible():
-			var kc := s.position + Vector2(260, SLIDE.y * _slide[i] - KEY_DEPTH)
-			Pickup.draw_key_icon(self, kc, 1.2)
+	# The key rides the drawer floor from the start of the slide; the front's
+	# margins and the panels above, redrawn after it, occlude whatever is still
+	# inside the chest, so it emerges instead of popping in.
+	if not key_taken and _slide[KEY_DRAWER] > 0.0:
+		var ks := slot_rect(KEY_DRAWER)
+		Pickup.draw_key_icon(self, ks.position + Vector2(260, SLIDE.y * _slide[KEY_DRAWER] - KEY_DEPTH), 1.2)
+	for m in [
+		Rect2(330, 300, 20, 300), Rect2(870, 300, 20, 300),
+		Rect2(350, 300, 520, 15), Rect2(350, 395, 520, 15),
+		Rect2(350, 490, 520, 15), Rect2(350, 585, 520, 15),
+	]:
+		draw_rect(m, WOOD)
+	draw_rect(FRONT, WOOD_SIDE, false, 3.0)
 	for i in 3:
 		if _slide[i] <= 0.01:
 			_panel(front_rect(i))
