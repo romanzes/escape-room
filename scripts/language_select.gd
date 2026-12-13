@@ -1,6 +1,8 @@
 @tool
 extends Node2D
 ## Pre-game language selection (English / Russian), drawn in code like the rest of the game.
+## Shown on first launch only; later launches skip straight to the room with the
+## saved language. The in-game Settings button opens it as an overlay any time.
 ## @tool so the screen is visible while editing; gameplay callbacks are editor-guarded.
 
 const BUTTON_SIZE := Vector2(400, 90)
@@ -14,6 +16,9 @@ var _hover := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if not Engine.is_editor_hint() and not as_overlay and Loc.load_language():
+		await get_tree().process_frame
+		get_tree().change_scene_to_file("res://scenes/room.tscn")
 
 
 func _process(_delta: float) -> void:
@@ -41,6 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _choose(language: String) -> void:
 	Loc.language = language
+	Loc.save_language()
 	if as_overlay:
 		get_tree().paused = false
 		queue_free()

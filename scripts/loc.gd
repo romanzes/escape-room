@@ -3,6 +3,26 @@ class_name Loc
 
 static var language := "en"
 
+const SAVE_PATH := "user://settings.cfg"
+
+
+## Restores a previously chosen language; false on first launch (no save yet).
+static func load_language() -> bool:
+	var cf := ConfigFile.new()
+	if cf.load(SAVE_PATH) != OK:
+		return false
+	var choice: String = cf.get_value("language", "choice", "")
+	if choice != "en" and choice != "ru":
+		return false
+	language = choice
+	return true
+
+
+static func save_language() -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("language", "choice", language)
+	cf.save(SAVE_PATH)
+
 const STRINGS := {
 	"door_locked": {"en": "The door is locked.", "ru": "Дверь заперта."},
 	"door_open": {"en": "The door is open.", "ru": "Дверь открыта."},

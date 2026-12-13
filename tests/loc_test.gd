@@ -4,6 +4,8 @@ extends Node
 
 func _ready() -> void:
 	await get_tree().process_frame
+	# First-launch behavior: a leftover save would skip the selection screen.
+	_remove_save()
 	var sel: Node2D = load("res://scenes/language_select.tscn").instantiate()
 	get_tree().root.add_child(sel)
 	get_tree().current_scene = sel
@@ -25,7 +27,13 @@ func _ready() -> void:
 		await get_tree().process_frame
 		frames += 1
 	print("message=", boy.get("_message"))
+	_remove_save()
 	get_tree().quit()
+
+
+func _remove_save() -> void:
+	if FileAccess.file_exists("user://settings.cfg"):
+		DirAccess.remove_absolute("user://settings.cfg")
 
 
 func _click(p: Vector2) -> void:
